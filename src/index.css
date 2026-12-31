@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #0a0b0e;
+  --color-surface: #0f1115;
+  --color-surface-elevated: #14171d;
+  --color-surface-subtle: #181c24;
+  --color-border-hairline: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.14);
+  --color-ink-primary: #eceef2;
+  --color-ink-secondary: #9ba3b4;
+  --color-ink-muted: #6c7486;
+  --color-signal-blue: #4e82f0;
+  --color-signal-blue-soft: #7aa2f7;
+  --color-status-verified: #2fbe7a;
+  --color-status-warning: #e0a23a;
+  --color-status-high: #eb7b3e;
+  --color-status-critical: #e35656;
+  --color-status-neutral: #8a93a6;
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #0a0b0e;
+    color: #eceef2;
+    font-family: var(--font-sans);
+    color-scheme: dark;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: #0a0b0e;
+    color: #eceef2;
+    overflow-x: hidden;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+  }
+
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 1.5px solid #4e82f0;
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea {
+    color-scheme: dark;
+  }
+}
+
+/* Shared compact form controls inside components layer so utility padding overrides cleanly */
+@layer components {
+  .kya-input {
+    width: 100%;
+    background-color: #0a0b0e;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 6px;
+    padding: 0.45rem 0.7rem;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: #eceef2;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .kya-input::placeholder {
+    color: #6c7486;
+  }
+
+  .kya-input:hover {
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+
+  .kya-input:focus {
+    outline: none;
+    border-color: #4e82f0;
+    background-color: #0d0f14;
+  }
+
+  .kya-select {
+    background-color: #0a0b0e;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 6px;
+    padding: 0.42rem 0.65rem;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: #eceef2;
+    transition: border-color 140ms ease;
+  }
+
+  .kya-select:hover {
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+
+  .kya-select:focus {
+    outline: none;
+    border-color: #4e82f0;
+  }
+
+  .kya-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #9ba3b4;
+    margin-bottom: 0.35rem;
+  }
+}
+
+/* Scrollbar refinement for dark dense consoles */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Know Your Agent (KYA)",
+  "description": "AI agent identity, verification, risk assessment, credential issuance, and trust infrastructure platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

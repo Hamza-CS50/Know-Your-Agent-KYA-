@@ -1,0 +1,530 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'hamzedx@gmail.com'
+      );
+    }
+
+    function isOwner(ownerId) {
+      return isSignedIn() && request.auth.uid == ownerId;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'organizationName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'organizationName', 'domain', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && isBoundedString(data.email, 3, 200)
+        && isBoundedString(data.displayName, 1, 120)
+        && data.role in ['developer', 'security_officer', 'admin', 'integrator']
+        && isBoundedString(data.organizationName, 1, 140)
+        && (!('domain' in data) || isBoundedString(data.domain, 0, 140))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrganization(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'domain', 'domainVerified', 'plan', 'autoApproveMaxRisk', 'manualReviewThreshold', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'domain', 'website', 'domainVerified', 'plan', 'autoApproveMaxRisk', 'manualReviewThreshold', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && isBoundedString(data.name, 1, 140)
+        && isBoundedString(data.domain, 0, 140)
+        && (!('website' in data) || isBoundedString(data.website, 0, 240))
+        && data.domainVerified is bool
+        && data.plan in ['free', 'developer', 'business', 'enterprise']
+        && data.autoApproveMaxRisk is number && data.autoApproveMaxRisk >= 0 && data.autoApproveMaxRisk <= 100
+        && data.manualReviewThreshold is number && data.manualReviewThreshold >= 0 && data.manualReviewThreshold <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAgent(data) {
+      return data.keys().hasAll([
+          'id', 'kyaId', 'ownerId', 'name', 'description', 'framework',
+          'modelProvider', 'modelIdentifier', 'environment', 'version', 'status',
+          'identityVerified', 'configurationAssessed', 'behaviorMonitored',
+          'riskScore', 'riskClassification', 'capabilities', 'permissions',
+          'dataClassification', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'kyaId', 'ownerId', 'organizationName', 'developerName', 'developerEmail',
+          'domain', 'domainVerified', 'ownershipMethod', 'name', 'description', 'framework',
+          'modelProvider', 'modelIdentifier', 'environment', 'version', 'status',
+          'identityVerified', 'configurationAssessed', 'behaviorMonitored',
+          'riskScore', 'riskClassification', 'capabilities', 'permissions',
+          'dataClassification', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isBoundedString(data.kyaId, 11, 64)
+        && data.kyaId.matches('^kya_agent_[a-zA-Z0-9]+$')
+        && isValidId(data.ownerId)
+        && (!('organizationName' in data) || isBoundedString(data.organizationName, 0, 140))
+        && (!('developerName' in data) || isBoundedString(data.developerName, 0, 120))
+        && (!('developerEmail' in data) || isBoundedString(data.developerEmail, 0, 200))
+        && (!('domain' in data) || isBoundedString(data.domain, 0, 140))
+        && (!('domainVerified' in data) || data.domainVerified is bool)
+        && (!('ownershipMethod' in data) || data.ownershipMethod in ['email', 'dns', 'document', 'admin_approval', 'third_party'])
+        && isBoundedString(data.name, 2, 120)
+        && isBoundedString(data.description, 1, 2000)
+        && isBoundedString(data.framework, 1, 80)
+        && isBoundedString(data.modelProvider, 1, 80)
+        && isBoundedString(data.modelIdentifier, 1, 100)
+        && data.environment in ['development', 'staging', 'production']
+        && isBoundedString(data.version, 1, 32)
+        && data.status in ['draft', 'pending_verification', 'under_review', 'verified', 'verified_with_restrictions', 'rejected', 'suspended', 'expired', 'revoked']
+        && data.identityVerified is bool
+        && data.configurationAssessed is bool
+        && data.behaviorMonitored is bool
+        && data.riskScore is number && data.riskScore >= 0 && data.riskScore <= 100
+        && data.riskClassification in ['low', 'moderate', 'high', 'critical']
+        && data.capabilities is list && data.capabilities.size() <= 20
+        && data.permissions is list && data.permissions.size() <= 20
+        && data.dataClassification in ['public', 'internal', 'confidential', 'regulated']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAgentVersion(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'agentId', 'version', 'configHash', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'agentId', 'version', 'configHash', 'summary', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && isValidId(data.agentId)
+        && isBoundedString(data.version, 1, 32)
+        && isBoundedString(data.configHash, 8, 128)
+        && isBoundedString(data.summary, 1, 600)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAssessment(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'agentId', 'agentVersion', 'totalScore', 'classification', 'criticalOverride', 'categoryScores', 'findings', 'decision', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'agentId', 'agentVersion', 'totalScore', 'classification', 'criticalOverride', 'categoryScores', 'findings', 'aiSummary', 'reviewerNotes', 'decision', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && isValidId(data.agentId)
+        && isBoundedString(data.agentVersion, 1, 32)
+        && data.totalScore is number && data.totalScore >= 0 && data.totalScore <= 100
+        && data.classification in ['low', 'moderate', 'high', 'critical']
+        && data.criticalOverride is bool
+        && data.categoryScores is map
+        && data.findings is list && data.findings.size() <= 30
+        && (!('aiSummary' in data) || isBoundedString(data.aiSummary, 0, 4000))
+        && (!('reviewerNotes' in data) || isBoundedString(data.reviewerNotes, 0, 2000))
+        && data.decision in ['pending', 'verified', 'verified_with_restrictions', 'rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCredential(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'agentId', 'kyaAgentId', 'agentName', 'agentVersion',
+          'issuer', 'ownerLabel', 'verificationLevel', 'riskClassification',
+          'status', 'issuedAt', 'expiresAt', 'canonicalHash', 'signature', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'agentId', 'kyaAgentId', 'agentName', 'agentVersion',
+          'issuer', 'ownerLabel', 'verificationLevel', 'riskClassification',
+          'status', 'issuedAt', 'expiresAt', 'revocationReason', 'canonicalHash', 'signature', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && isValidId(data.agentId)
+        && isBoundedString(data.kyaAgentId, 4, 64)
+        && isBoundedString(data.agentName, 1, 120)
+        && isBoundedString(data.agentVersion, 1, 32)
+        && isBoundedString(data.issuer, 1, 140)
+        && isBoundedString(data.ownerLabel, 1, 140)
+        && data.verificationLevel in ['standard', 'restricted', 'enhanced']
+        && data.riskClassification in ['low', 'moderate', 'high', 'critical']
+        && data.status in ['active', 'suspended', 'expired', 'revoked']
+        && isBoundedString(data.issuedAt, 10, 64)
+        && isBoundedString(data.expiresAt, 10, 64)
+        && (!('revocationReason' in data) || isBoundedString(data.revocationReason, 0, 500))
+        && isBoundedString(data.canonicalHash, 16, 128)
+        && isBoundedString(data.signature, 16, 256)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicCredential(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'kyaAgentId', 'agentName', 'agentVersion',
+          'issuer', 'ownerLabel', 'verificationLevel', 'riskClassification',
+          'status', 'issuedAt', 'expiresAt', 'canonicalHash', 'signature', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'kyaAgentId', 'agentName', 'agentVersion',
+          'issuer', 'ownerLabel', 'verificationLevel', 'riskClassification',
+          'status', 'issuedAt', 'expiresAt', 'revocationReason', 'canonicalHash', 'signature', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && isBoundedString(data.kyaAgentId, 4, 64)
+        && isBoundedString(data.agentName, 1, 120)
+        && isBoundedString(data.agentVersion, 1, 32)
+        && isBoundedString(data.issuer, 1, 140)
+        && isBoundedString(data.ownerLabel, 1, 140)
+        && data.verificationLevel in ['standard', 'restricted', 'enhanced']
+        && data.riskClassification in ['low', 'moderate', 'high', 'critical']
+        && data.status in ['active', 'suspended', 'expired', 'revoked']
+        && isBoundedString(data.issuedAt, 10, 64)
+        && isBoundedString(data.expiresAt, 10, 64)
+        && (!('revocationReason' in data) || isBoundedString(data.revocationReason, 0, 500))
+        && isBoundedString(data.canonicalHash, 16, 128)
+        && isBoundedString(data.signature, 16, 256)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMonitoringEvent(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'agentId', 'agentName', 'eventType', 'severity', 'summary', 'acknowledged', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'agentId', 'agentName', 'eventType', 'severity', 'summary', 'previousValue', 'newValue', 'acknowledged', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && isValidId(data.agentId)
+        && isBoundedString(data.agentName, 1, 120)
+        && isBoundedString(data.eventType, 1, 80)
+        && data.severity in ['low', 'moderate', 'high', 'critical']
+        && isBoundedString(data.summary, 1, 600)
+        && (!('previousValue' in data) || isBoundedString(data.previousValue, 0, 400))
+        && (!('newValue' in data) || isBoundedString(data.newValue, 0, 400))
+        && data.acknowledged is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'agentId', 'actorName', 'eventType', 'previousState', 'newState', 'correlationId', 'prevHash', 'recordHash', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'agentId', 'actorName', 'eventType', 'previousState', 'newState', 'evidenceRef', 'correlationId', 'prevHash', 'recordHash', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && isBoundedString(data.agentId, 1, 128)
+        && isBoundedString(data.actorName, 1, 120)
+        && isBoundedString(data.eventType, 1, 80)
+        && isBoundedString(data.previousState, 0, 200)
+        && isBoundedString(data.newState, 0, 200)
+        && (!('evidenceRef' in data) || isBoundedString(data.evidenceRef, 0, 240))
+        && isBoundedString(data.correlationId, 1, 128)
+        && isBoundedString(data.prevHash, 8, 128)
+        && isBoundedString(data.recordHash, 8, 128)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidApiKey(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'prefix', 'keyHash', 'scopes', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'prefix', 'keyHash', 'scopes', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && isBoundedString(data.name, 1, 100)
+        && isBoundedString(data.prefix, 4, 32)
+        && isBoundedString(data.keyHash, 16, 128)
+        && data.scopes is list && data.scopes.size() > 0 && data.scopes.size() <= 10 && data.scopes[0] is string
+        && data.status in ['active', 'revoked']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWebhook(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'url', 'events', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'url', 'events', 'active', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && isBoundedString(data.name, 1, 100)
+        && isBoundedString(data.url, 8, 300)
+        && data.url.matches('^https?://.*')
+        && data.events is list && data.events.size() > 0 && data.events.size() <= 10 && data.events[0] is string
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Bootstrapped admin marker documents (read/write denied to clients)
+    match /admins/{adminUid} {
+      allow read: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow write: if false;
+    }
+
+    // Private user profiles (PII isolated to owner or admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().role == 'developer'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'organizationName', 'domain', 'updatedAt'])) ||
+          (isOwner(userId) && incoming().role == existing().role && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'organizationName', 'domain', 'updatedAt']))
+        );
+      allow delete: if false;
+    }
+
+    // Organizations
+    match /organizations/{orgId} {
+      allow get: if isValidId(orgId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(orgId)
+        && isValidOrganization(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().id == orgId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(orgId)
+        && isValidOrganization(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isOwner(existing().ownerId) || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'domain', 'website', 'domainVerified', 'autoApproveMaxRisk', 'manualReviewThreshold', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Registered AI Agents
+    match /agents/{agentId} {
+      allow get: if isValidId(agentId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(agentId)
+        && isValidAgent(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().id == agentId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(agentId)
+        && isValidAgent(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().kyaId == existing().kyaId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isOwner(existing().ownerId) || isAdmin())
+        && (
+          (incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'description', 'framework', 'modelProvider', 'modelIdentifier',
+            'environment', 'version', 'domain', 'domainVerified', 'ownershipMethod',
+            'capabilities', 'permissions', 'dataClassification', 'organizationName',
+            'developerName', 'developerEmail', 'updatedAt'
+          ])) ||
+          (incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'identityVerified', 'configurationAssessed', 'behaviorMonitored',
+            'riskScore', 'riskClassification', 'version', 'updatedAt'
+          ]))
+        );
+      allow delete: if isVerifiedUser() && isValidId(agentId) && (isOwner(existing().ownerId) || isAdmin());
+
+      // Immutable version snapshots subcollection (Master Gate checks parent agent)
+      match /versions/{versionId} {
+        allow get: if isValidId(agentId) && isValidId(versionId) && isSignedIn()
+          && (get(/databases/$(database)/documents/agents/$(agentId)).data.ownerId == request.auth.uid || isAdmin());
+        allow list: if isSignedIn()
+          && (get(/databases/$(database)/documents/agents/$(agentId)).data.ownerId == request.auth.uid || isAdmin());
+        allow create: if isVerifiedUser()
+          && isValidId(agentId)
+          && isValidId(versionId)
+          && isValidAgentVersion(incoming())
+          && incoming().agentId == agentId
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && get(/databases/$(database)/documents/agents/$(agentId)).data.ownerId == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+
+    // Risk Assessments
+    match /assessments/{assessmentId} {
+      allow get: if isValidId(assessmentId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(assessmentId)
+        && isValidAssessment(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().id == assessmentId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && get(/databases/$(database)/documents/agents/$(incoming().agentId)).data.ownerId == request.auth.uid;
+      allow update: if isVerifiedUser()
+        && isValidId(assessmentId)
+        && isValidAssessment(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().agentId == existing().agentId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isOwner(existing().ownerId) || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['aiSummary', 'reviewerNotes', 'decision', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Credentials (terminal state lock on revoked credentials)
+    match /credentials/{credentialId} {
+      allow get: if isValidId(credentialId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(credentialId)
+        && isValidCredential(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().id == credentialId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && get(/databases/$(database)/documents/agents/$(incoming().agentId)).data.ownerId == request.auth.uid;
+      allow update: if isVerifiedUser()
+        && isValidId(credentialId)
+        && isValidCredential(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().agentId == existing().agentId
+        && incoming().canonicalHash == existing().canonicalHash
+        && incoming().signature == existing().signature
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (isOwner(existing().ownerId) && existing().status != 'revoked'))
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'revocationReason', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Public non-PII credential verification endpoint (exact ID get only, no list scraping)
+    match /publicCredentials/{credentialId} {
+      allow get: if isValidId(credentialId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(credentialId)
+        && isValidPublicCredential(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().id == credentialId
+        && incoming().updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/credentials/$(credentialId)).data.ownerId == request.auth.uid;
+      allow update: if isVerifiedUser()
+        && isValidId(credentialId)
+        && isValidPublicCredential(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().canonicalHash == existing().canonicalHash
+        && incoming().signature == existing().signature
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (isOwner(existing().ownerId) && existing().status != 'revoked'))
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'revocationReason', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Monitoring Events
+    match /monitoringEvents/{eventId} {
+      allow get: if isValidId(eventId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(eventId)
+        && isValidMonitoringEvent(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().id == eventId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(eventId)
+        && isValidMonitoringEvent(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isOwner(existing().ownerId) || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['acknowledged', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Append-only hash-chained audit logs
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(logId)
+        && isValidAuditLog(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().id == logId
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // API Keys
+    match /apiKeys/{keyId} {
+      allow get: if isValidId(keyId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(keyId)
+        && isValidApiKey(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().id == keyId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(keyId)
+        && isValidApiKey(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().keyHash == existing().keyHash
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isOwner(existing().ownerId) || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(keyId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    // Webhooks
+    match /webhooks/{webhookId} {
+      allow get: if isValidId(webhookId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(webhookId)
+        && isValidWebhook(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().id == webhookId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(webhookId)
+        && isValidWebhook(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isOwner(existing().ownerId) || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'url', 'events', 'active', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(webhookId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+  }
+}

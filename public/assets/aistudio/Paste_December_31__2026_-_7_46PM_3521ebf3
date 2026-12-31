@@ -1,0 +1,904 @@
+Below is a production-oriented Product Requirements Document (PRD) for a **Know Your Agent (KYA)** platform, inspired by Know Your Customer (KYC), but designed specifically for the emerging AI agent economy.
+
+The document treats this as a real software product, not a university project or a basic CRUD application.
+
+Product specification · v1.0
+
+# **KNOW YOUR AGENT**
+
+## AI Agent Identity, Verification & Trust Infrastructure
+
+[Agent Identity in 2026: Auth, MCP & Tool Access Security](https://images.openai.com/static-rsc-4/Yt6jfIFB6QjQ2C3orgCjdq3WFymzq8Wq8YrvYpXLaL61ua_jZ0PFhzW3WTtpexagCSd2EvH5lW3QzHDU5Sa6x-aerLMSVYQOisWXFFlHX0O8lUgQ6gvC0_YaA8o4Mmcn-dVC8O3EfG8Ga1f_SQ2JLxgWcGXDUUkQFpkVVILQLXw?purpose=inline)
+
+[windowsforum.com](https://windowsforum.com/threads/agent-identity-in-2026-how-auth-mcp-and-tool-access-become-the-new-security-boundary.434200/?utm_source=chatgpt.com)
+
+Full-stack SaaS
+
+AI Infrastructure
+
+Agent Security
+
+Enterprise B2B
+
+**Document type:** Full-stack Product Engineering PRD
+
+**Version:** 1.0
+
+**Status:** Proposed
+
+**Product category:** AI Governance / Agent Identity / Trust & Compliance
+
+**Primary users:** AI developers, businesses, platform operators and security teams
+
+# **1. Executive Summary**
+
+## **1.1 Product Vision**
+
+Know Your Agent (KYA) is an AI agent identity and verification platform that enables organizations to register, identify, verify, assess, monitor, and manage AI agents before granting them access to business systems, sensitive data, APIs, financial workflows, or autonomous operations.
+
+As AI agents become increasingly capable of executing tasks independently, organizations need a reliable way to establish:
+
+- Who created an AI agent?
+- Who owns and operates it?
+- What is the agent designed to do?
+- What tools and permissions does it have?
+- What data can it access?
+- What actions can it execute?
+- Is the agent trustworthy?
+- Has its configuration or behavior changed?
+- Should the agent be allowed to interact with another system?
+
+Traditional KYC verifies human customers and businesses.
+
+KYA extends the identity and due-diligence concept to autonomous and semi-autonomous AI agents.
+
+## **1.2 Core proposition**
+
+**Verify the agent before you trust the agent.**
+
+The platform provides a centralized trust layer between AI agents and the systems they interact with.
+
+# **2. Problem Statement**
+
+AI agents are increasingly being deployed across:
+
+- Financial services.
+- Enterprise automation.
+- Customer support.
+- Software development.
+- Data processing.
+- Procurement.
+- Business operations.
+- Multi-agent ecosystems.
+
+However, organizations frequently lack standardized mechanisms to verify an agent's identity, ownership, capabilities, permissions, and operational risk.
+
+This introduces several problems:
+
+| Problem                          | Business impact                                 |
+| -------------------------------- | ----------------------------------------------- |
+| Unknown agent identity           | Untrusted agents enter systems                  |
+| Unverified ownership             | Accountability becomes unclear                  |
+| Excessive permissions            | Unauthorized operations become possible         |
+| No capability transparency       | Organizations cannot assess agent functionality |
+| Configuration changes            | Previously trusted agents may become risky      |
+| Missing audit records            | Difficult incident investigation                |
+| No standardized trust assessment | Inconsistent onboarding decisions               |
+
+**Opportunity:** Build a reusable verification infrastructure for the AI agent economy.
+
+# **3. Product Objectives**
+
+The platform must:
+
+1. Provide unique digital identities for registered AI agents.
+2. Verify agent ownership and developer identity.
+3. Collect structured agent metadata.
+4. Analyze declared capabilities and permissions.
+5. Evaluate security and operational risk.
+6. Generate standardized agent verification reports.
+7. Issue machine-readable verification credentials.
+8. Monitor registered agents for meaningful changes.
+9. Maintain immutable-style audit history with tamper-evident records.
+10. Expose APIs for external platforms to verify agent credentials.
+
+## **3.1 Non-goals**
+
+The first release will not:
+
+- Guarantee that an AI agent is completely safe.
+- Guarantee the truthfulness of an agent's outputs.
+- Automatically certify compliance with every global regulation.
+- Execute arbitrary agents.
+- Replace enterprise cybersecurity infrastructure.
+- Guarantee that an agent behaves consistently after verification.
+
+# **4. User Personas**
+
+[AiPose: Générateur de Caricatures IA | AiPose - Transformez vos Photos en Caricatures Amusantes](https://images.openai.com/static-rsc-4/IFcuoeVCk0pJNRwmtbsjNCb8-K41jmXCVVYcAZqjQ2cv_3fp3JHgulQ_8O4C7F3Vz6osO_YFBoh_kQHxf1D981ukRr-bcRFVVY4JC50Mm6rgQexM8SSK6jqKJ--52H8g-4BzzV8rXj0DzGcELj34ULnvUkqPxwBjL9PpHNYDQ2w?purpose=inline)
+
+**1. AI Agent Developer**
+
+Creates and deploys AI agents.
+
+Needs to register agents, establish ownership, submit capabilities, and obtain verification credentials.
+
+[About – Ievgen Bondarenko – Medium](https://images.openai.com/static-rsc-4/rJ82admKvvIb_dnkna_6mFJZkjoljaC4LkkGBD4FnRHe4q-wzSsZjTAypSWFFoJfKF22P_M_JL4Gv-yqiCcJNtpdEWyMhbOEyvqUjf3VMpERwPJlqKlgJEWKLwPXedSJM7Gi5xMC59Sge_3T_Rad80tKxURuIlSfkphNrmKhCaQ?purpose=inline)
+
+**2. Security / Compliance Officer**
+
+Reviews agent registrations, evaluates risks, approves or rejects agents, and investigates changes.
+
+[Olu Obideyi | Senior Product Manager](https://images.openai.com/static-rsc-4/LCJdWoDGGN5U8pcm7XyEJirK1cSFrEknhjg_nOIysNZNg27u-dirbnQiiqZm1KMKxovKf9vL_1Vz93o4Shkr0Njm7vegR8mb0NvN12kT0OvJ2znAXIPTQ16ZD-U-g-r17okrCQKOGO2aptEw2CHtn-k_2DXxC4rvpZVsh15c12U?purpose=inline)
+
+**3. Organization Administrator**
+
+Manages organization members, verification policies, API access, and registered agents.
+
+[Machine Learning Engineer Roles in Europe | Panda](https://images.openai.com/static-rsc-4/tcsIdBZIZAqA2IIqPm8QcP91OAgsG9UTzUZrrLSu5ceiM27iCAaedtJIsV4ODzm10fQfm9P4eMg19G5HxBrwp-qqEMvF_o6V2TNLOJN-w4mw-YhRZ_ZjC-hmkOvGe4YfxF8Qlw8IPvwhTQCPfVccSMRogtRlZpolBFavPPl2Klo?purpose=inline)
+
+**4. Platform Integrator**
+
+Integrates KYA into an existing AI application or agent marketplace through APIs and SDKs.
+
+# **5. Product Architecture and Modules**
+
+The product is organized into eight primary modules.
+
+**KYA Platform Architecture**
+
+**Client Applications**
+
+Developer Portal · Admin Dashboard · Verification Portal
+
+**API Gateway & Authentication**
+
+REST API · OAuth · API Keys · RBAC
+
+**Agent Registry**
+
+Digital identity
+
+**Ownership Verification**
+
+Developer identity
+
+**Capability Assessment**
+
+Tools and access
+
+**Risk Engine**
+
+Risk evaluation
+
+**Credential Service**
+
+Trust credentials
+
+**Monitoring Engine**
+
+Agent changes
+
+**Audit Service**
+
+Activity history
+
+**Integration Service**
+
+External platforms
+
+**Data & Infrastructure Layer**
+
+PostgreSQL · Object Storage · Background Jobs · Logs
+
+## **5.1 Agent Identity Registry**
+
+Every registered agent receives a globally unique KYA Agent ID.
+
+Example:
+
+`kya_agent_01JX8M92Q7`
+
+The registry stores:
+
+- Agent name.
+- Agent description.
+- Agent owner.
+- Organization.
+- Developer information.
+- Framework.
+- Model provider.
+- Model identifier.
+- Deployment environment.
+- Version.
+- Registration timestamp.
+- Current verification status.
+
+**Acceptance criteria:**
+
+- Every agent must have a unique identifier.
+- An agent must belong to an organization or an explicitly supported individual account.
+- Agent metadata must be versioned.
+- Agent ownership changes must be audited.
+
+## **5.2 Developer and Ownership Verification**
+
+Establishes the identity and accountability of the individual or organization responsible for an AI agent.
+
+Verification information:
+
+- Developer name.
+- Organization name.
+- Verified email.
+- Organization website.
+- Domain ownership.
+- Business registration information, where applicable.
+- Developer identity verification status.
+
+Verification methods:
+
+1. Email verification.
+2. Domain DNS verification.
+3. Organization document review.
+4. Authorized administrator approval.
+5. Optional third-party identity verification.
+
+The platform must distinguish between verified ownership and verified agent behavior.
+
+## **5.3 Agent Capability Assessment**
+
+Creates a structured inventory of what an agent claims it can do.
+
+Example capabilities:
+
+| Capability           | Example                        |
+| -------------------- | ------------------------------ |
+| Web search           | Search external websites       |
+| Database access      | Read customer records          |
+| File operations      | Read and generate files        |
+| API interaction      | Call external services         |
+| Code execution       | Execute approved code          |
+| Financial operations | Initiate approved transactions |
+| Communication        | Send messages                  |
+| Memory               | Store conversation context     |
+
+Each capability must include:
+
+- Capability name.
+- Description.
+- Required permissions.
+- Associated tools.
+- Data access classification.
+- Risk classification.
+- Evidence or supporting documentation.
+
+Important: Declared capabilities are not proof of actual runtime behavior. The platform must identify the difference.
+
+## **5.4 Permissions and Access Assessment**
+
+The system evaluates what the agent is allowed to access.
+
+Permission categories:
+
+- Read-only.
+- Read and write.
+- External API access.
+- File system access.
+- Database access.
+- Financial transaction permissions.
+- Administrative operations.
+- Third-party integrations.
+
+The platform should identify excessive permissions and recommend least-privilege configurations.
+
+## **5.5 Agent Risk Assessment Engine**
+
+Core differentiator
+
+This is the intelligence layer of the platform.
+
+It evaluates an agent based on multiple dimensions.
+
+| Risk dimension     | Assessment                          |
+| ------------------ | ----------------------------------- |
+| Identity risk      | Ownership verification              |
+| Permission risk    | Scope of granted access             |
+| Capability risk    | Potential impact of tools           |
+| Data risk          | Sensitive information exposure      |
+| Configuration risk | Missing or insecure configurations  |
+| Operational risk   | Monitoring and governance readiness |
+| Supply-chain risk  | Dependencies and provenance         |
+
+### **Risk scoring model**
+
+Initial proposed weighted scoring:
+
+| Category               | Weight   |
+| ---------------------- | -------- |
+| Identity and ownership | 20%      |
+| Permissions            | 20%      |
+| Capabilities           | 15%      |
+| Data access            | 15%      |
+| Configuration          | 15%      |
+| Operational controls   | 10%      |
+| Supply chain           | 5%       |
+| **Total**              | **100%** |
+
+The system generates a risk score from 0 to 100.
+
+\\[ RiskScore = \sum\_{i=1}^{n} w_i r_i \\]
+
+Where:
+
+- \\(w_i\\) represents the category weight.
+- \\(r_i\\) represents the normalized risk value.
+- Higher scores represent greater risk.
+
+The score is a screening indicator, not proof of safety or a universal security certification.
+
+### **Risk classification**
+
+**Low**
+
+Lower assessed risk. Standard controls apply.
+
+**0–24**
+
+**Moderate**
+
+Additional review may be required.
+
+**25–49**
+
+**High**
+
+Enhanced security review required.
+
+**50–74**
+
+**Critical**
+
+Restricted pending investigation and remediation.
+
+**75–100**
+
+Critical findings may override the numerical score and trigger mandatory manual review.
+
+## **5.6 Verification and Credential Issuance**
+
+After assessment, the system produces an agent verification decision.
+
+Possible statuses:
+
+- Draft.
+- Pending verification.
+- Under review.
+- Verified.
+- Verified with restrictions.
+- Rejected.
+- Suspended.
+- Expired.
+- Revoked.
+
+Each credential contains:
+
+- KYA Agent ID.
+- Credential ID.
+- Agent version.
+- Owner identifier.
+- Verification level.
+- Risk classification.
+- Issuing authority.
+- Issue date.
+- Expiration date.
+- Revocation status.
+- Credential signature.
+
+The platform should support signed, machine-readable credentials using established verifiable credential standards where appropriate.
+
+## **5.7 Continuous Monitoring**
+
+Verification must not be treated as permanent.
+
+The platform monitors:
+
+- Agent version changes.
+- Permission changes.
+- Ownership changes.
+- Tool additions.
+- Model configuration changes.
+- Credential expiration.
+- Security findings.
+- Integration changes.
+
+If an important change occurs, the system can trigger reassessment.
+
+Monitoring must use integrations, submitted evidence, and runtime telemetry where available. It must not claim to observe behavior it cannot actually access.
+
+## **5.8 Audit and Compliance Center**
+
+Every significant operation generates an audit event.
+
+Examples:
+
+- Agent registered.
+- Ownership verified.
+- Assessment completed.
+- Risk score updated.
+- Credential issued.
+- Credential suspended.
+- Permission changed.
+- Administrator approved verification.
+
+Audit records should include:
+
+- Event ID.
+- Actor.
+- Organization.
+- Agent ID.
+- Event type.
+- Timestamp.
+- Previous state.
+- New state.
+- Evidence reference.
+- Request correlation ID.
+
+Use append-only event records, restricted deletion, and cryptographic integrity checks for tamper evidence.
+
+# **6. Complete User Journey**
+
+**Agent verification lifecycle**
+
+1. **Organization registration**
+
+   Developer creates an account and verifies their email.
+2. **Agent registration**
+
+   Developer submits agent information and creates a digital identity.
+3. **Ownership verification**
+
+   System verifies the developer and organization.
+4. **Capability declaration**
+
+   Developer submits tools, capabilities, permissions, and data access details.
+5. **Risk assessment**
+
+   Automated rules evaluate submitted evidence and identify security concerns.
+6. **Manual review**
+
+   Reviewers examine findings and request additional evidence if necessary.
+7. **Credential issuance**
+
+   Approved agents receive signed verification credentials.
+8. **Continuous monitoring**
+
+   Changes trigger notifications and reassessment.
+
+# **7. Full-stack Application Requirements**
+
+## **7.1 Main application pages**
+
+| Route                    | Page                  | Purpose                       |
+| ------------------------ | --------------------- | ----------------------------- |
+| `/`                      | Landing page          | Product introduction          |
+| `/login`                 | Authentication        | User login                    |
+| `/register`              | Registration          | Create organization account   |
+| `/dashboard`             | Dashboard             | Overview of agents and risks  |
+| `/agents`                | Agent registry        | Browse registered agents      |
+| `/agents/new`            | Register agent        | Agent onboarding              |
+| `/agents/:id`            | Agent profile         | Complete agent identity       |
+| `/agents/:id/assessment` | Assessment            | Risk and capability analysis  |
+| `/verification`          | Verification center   | Review submissions            |
+| `/credentials`           | Credentials           | Manage issued credentials     |
+| `/monitoring`            | Monitoring            | View changes and alerts       |
+| `/audit-logs`            | Audit center          | Investigate historical events |
+| `/developers/api`        | Developer portal      | API keys and documentation    |
+| `/settings`              | Organization settings | Team and policies             |
+
+## **7.2 Dashboard requirements**
+
+[Arrakis Security | Autonomous Workforce Governance Platform](https://images.openai.com/static-rsc-4/WfNa_ooLmQukub6TjFt1hvyzumgBggOv4_SSe9xm1zYbqIWeYuucTydVC3vs2zHImqikZvDW-PGP8h6Ty-AVDkb_Gfyc6ab_y2DHcfDAIdM1U1CGw9hlzMw02z1xX0-cIJUymQLSjzptvwE3n1XhI803v-7rC--bUZQT1Nf4Ero?purpose=inline)
+
+[arrakis.security](https://arrakis.security/?utm_source=chatgpt.com)
+
+Dashboard components:
+
+- Total registered agents.
+- Verified agents.
+- Pending verification.
+- High-risk agents.
+- Suspended agents.
+- Active credentials.
+- Recent verification activity.
+- Risk distribution chart.
+- Latest security findings.
+- Agent registration trend.
+
+Dashboard filters:
+
+- Organization.
+- Verification status.
+- Risk classification.
+- Registration date.
+- Agent framework.
+- Deployment environment.
+
+## **7.3 Agent profile**
+
+Every agent gets a detailed profile with the following tabs:
+
+1. Overview.
+2. Identity.
+3. Ownership.
+4. Capabilities.
+5. Permissions.
+6. Risk assessment.
+7. Credentials.
+8. Monitoring.
+9. Audit history.
+
+# **8. Technical Architecture**
+
+## **8.1 Recommended technology stack**
+
+| Layer                 | Technology                       |
+| --------------------- | -------------------------------- |
+| Frontend              | Next.js + TypeScript             |
+| Styling               | Tailwind CSS                     |
+| UI components         | shadcn/ui                        |
+| Charts                | Recharts                         |
+| Backend               | Python + FastAPI                 |
+| Data validation       | Pydantic                         |
+| Database              | PostgreSQL                       |
+| ORM                   | SQLAlchemy                       |
+| Migrations            | Alembic                          |
+| Authentication        | Secure session/OAuth integration |
+| Background processing | Celery + Redis                   |
+| Object storage        | S3-compatible storage            |
+| API documentation     | OpenAPI                          |
+| Testing               | Pytest + Playwright              |
+| Deployment            | Docker                           |
+| Reverse proxy         | Nginx                            |
+| CI/CD                 | GitHub Actions                   |
+| Observability         | OpenTelemetry                    |
+
+## **8.2 High-level architecture**
+
+Users and OrganizationsNext.js FrontendFastAPI API GatewayAuthentication and RBACAgent RegistryVerification ServiceRisk Assessment EngineCredential ServiceAudit ServiceMonitoring ServicePostgreSQLRedis Task QueueBackground WorkersObject StorageExternal Agent Platforms
+
+## **8.3 Backend design principles**
+
+- Modular monolith for initial production development.
+- Clear separation of business logic and API routes.
+- Pydantic request and response schemas.
+- SQLAlchemy repository and service patterns.
+- Organization-level data isolation.
+- Strict role-based access control.
+- Idempotent credential issuance.
+- Background processing for expensive assessments.
+- Centralized error handling.
+- Structured logging.
+- Versioned API endpoints.
+
+Do not begin with microservices. A well-designed modular monolith will be easier to maintain and deploy initially.
+
+# **9. Database Design**
+
+Core relational entities:
+
+ORGANIZATIONSUSERSAGENTSAGENT_VERSIONSCAPABILITIESPERMISSIONSRISK_ASSESSMENTSCREDENTIALSMONITORING_EVENTSAUDIT_LOGSRISK_FINDINGSAPI_KEYScontainsownsregistershasdeclaresrequestsreceivesreceivesgeneratesrecordscontainsperformsowns
+
+### **Core tables**
+
+| Table             | Important fields                            |
+| ----------------- | ------------------------------------------- |
+| organizations     | id, name, domain, status                    |
+| users             | id, organization_id, email, role            |
+| agents            | id, organization_id, name, owner_id, status |
+| agent_versions    | id, agent_id, version, configuration_hash   |
+| capabilities      | id, agent_id, name, category                |
+| permissions       | id, agent_id, resource, access_level        |
+| risk_assessments  | id, agent_id, score, classification         |
+| risk_findings     | id, assessment_id, severity, description    |
+| credentials       | id, agent_id, signature, expires_at, status |
+| monitoring_events | id, agent_id, event_type, timestamp         |
+| audit_logs        | id, actor_id, event_type, metadata          |
+| api_keys          | id, organization_id, key_hash, status       |
+
+All organization-owned resources must be protected against cross-tenant access.
+
+# **10. API Specification**
+
+Base URL:
+
+`/api/v1`
+
+### **Agent endpoints**
+
+| Method | Endpoint                | Function           |
+| ------ | ----------------------- | ------------------ |
+| POST   | `/agents`               | Register agent     |
+| GET    | `/agents`               | List agents        |
+| GET    | `/agents/{id}`          | Retrieve agent     |
+| PATCH  | `/agents/{id}`          | Update metadata    |
+| DELETE | `/agents/{id}`          | Archive agent      |
+| POST   | `/agents/{id}/versions` | Submit new version |
+
+### **Verification endpoints**
+
+| Method | Endpoint                    | Function                 |
+| ------ | --------------------------- | ------------------------ |
+| POST   | `/agents/{id}/verification` | Submit verification      |
+| GET    | `/agents/{id}/verification` | Get verification status  |
+| POST   | `/agents/{id}/assessment`   | Start assessment         |
+| GET    | `/agents/{id}/assessment`   | Retrieve assessment      |
+| POST   | `/agents/{id}/review`       | Submit reviewer decision |
+
+### **Credential endpoints**
+
+| Method | Endpoint                   | Function                       |
+| ------ | -------------------------- | ------------------------------ |
+| POST   | `/agents/{id}/credentials` | Issue credential               |
+| GET    | `/credentials/{id}`        | Retrieve credential            |
+| POST   | `/credentials/{id}/revoke` | Revoke credential              |
+| GET    | `/verify/{credential_id}`  | Public credential verification |
+
+### **Integration endpoints**
+
+| Method | Endpoint                          | Function                |
+| ------ | --------------------------------- | ----------------------- |
+| POST   | `/integrations/verify-agent`      | Verify agent credential |
+| GET    | `/integrations/agent-status/{id}` | Retrieve trust status   |
+| POST   | `/webhooks`                       | Register webhook        |
+| GET    | `/developer/api-keys`             | List API keys           |
+
+All endpoints require appropriate authentication except explicitly designated public credential verification endpoints.
+
+# **11. Security Requirements**
+
+Security is foundational because KYA itself becomes a trusted authority.
+
+Mandatory controls:
+
+- Password hashing using Argon2id.
+- MFA for privileged users.
+- Short-lived access tokens or secure sessions.
+- Secure refresh-token rotation where applicable.
+- Role-based access control.
+- Organization-level tenant isolation.
+- Encryption in transit and at rest.
+- API rate limiting.
+- Secret management.
+- Request validation.
+- Audit logging.
+- Signed credentials.
+- Credential expiration and revocation.
+- CSRF protection for cookie-based sessions.
+- Secure upload validation.
+- SSRF protection for external evidence URLs.
+- Protection against malicious metadata and prompt injection.
+- Independent security review before production.
+
+**Important architectural requirement:** Uploaded agent descriptions, configuration files, tool manifests, and external metadata must be treated as untrusted input. The risk engine must not blindly execute agent-supplied instructions.
+
+# **12. AI Intelligence Layer**
+
+AI should enhance the verification process rather than become the sole authority.
+
+### **AI-supported features**
+
+1. Analyze agent descriptions.
+2. Summarize declared capabilities.
+3. Identify potentially dangerous permission combinations.
+4. Review tool manifests.
+5. Generate human-readable risk reports.
+6. Explain assessment findings.
+7. Recommend security improvements.
+8. Compare agent versions.
+9. Summarize changes between assessments.
+
+### **Hybrid assessment architecture**
+
+Agent SubmissionSchema ValidationDeterministic Security RulesEvidence AnalysisAI-Assisted ReviewRisk AggregationReview Required?Human ReviewerAutomated Decision PolicyFinal Verification DecisionCredential ServiceYesNo
+
+AI-generated findings must be explainable and traceable to supporting evidence. Human review must remain available for high-impact decisions.
+
+# **13. Non-functional Requirements**
+
+| Requirement          | Target                            |
+| -------------------- | --------------------------------- |
+| API availability     | 99.9% monthly target              |
+| Standard API latency | p95 under 500 ms                  |
+| Dashboard loading    | p95 under 2 seconds               |
+| Database consistency | ACID transactions                 |
+| Authentication       | MFA support                       |
+| Scalability          | Horizontal application scaling    |
+| Auditability         | Complete critical-event history   |
+| API versioning       | `/api/v1`                         |
+| Backup               | Automated encrypted backups       |
+| Recovery             | Defined RPO/RTO before production |
+
+These are proposed engineering targets, not claims of measured performance.
+
+# **14. MVP Scope and Development Roadmap**
+
+The project should be delivered incrementally.
+
+1. **Phase 1: Foundation**
+
+   MVP foundation
+   - Authentication and organization management.
+   - Agent registry.
+   - Agent registration form.
+   - Unique agent identifiers.
+   - Basic dashboard.
+   - PostgreSQL database.
+2. **Phase 2: Verification**
+   - Ownership verification.
+   - Capability declaration.
+   - Permission assessment.
+   - Verification workflow.
+   - Manual reviewer interface.
+3. **Phase 3: Risk Intelligence**
+   - Deterministic risk engine.
+   - Risk classifications.
+   - AI-assisted evidence analysis.
+   - Assessment reports.
+   - Risk findings.
+4. **Phase 4: Trust Infrastructure**
+   - Signed credentials.
+   - Public verification endpoint.
+   - Credential revocation.
+   - API key management.
+   - Developer documentation.
+5. **Phase 5: Enterprise Readiness**
+   - Continuous monitoring integrations.
+   - Webhooks.
+   - Audit center.
+   - Organization policies.
+   - Advanced security controls.
+
+# **15. Business Model**
+
+The product should be designed as a B2B SaaS platform.
+
+| Plan       | Target customer        | Features                                           |
+| ---------- | ---------------------- | -------------------------------------------------- |
+| Free       | Independent developers | Limited agent registrations                        |
+| Developer  | Small AI teams         | More agents, API access                            |
+| Business   | Growing companies      | Team access, monitoring, reports                   |
+| Enterprise | Large organizations    | Custom policies, integrations, advanced governance |
+
+Potential monetization:
+
+- Monthly organization subscriptions.
+- Per-agent verification fees.
+- API usage subscriptions.
+- Enterprise contracts.
+- Premium monitoring.
+- Advanced assessment reports.
+
+Avoid charging solely for a favorable verification result. Payment must never influence verification outcomes.
+
+# **16. Success Metrics**
+
+Product KPIs:
+
+- Number of registered agents.
+- Percentage of completed verifications.
+- Average verification turnaround time.
+- Number of organizations onboarded.
+- Number of external credential verifications.
+- Number of detected configuration changes.
+- Risk findings resolved.
+- Credential revocation turnaround.
+- API integration adoption.
+- Customer retention.
+
+# **17. Definition of Done**
+
+The initial production-ready release is complete when:
+
+- Users can register and authenticate.
+- Organizations can onboard team members.
+- Developers can register agents.
+- Agents receive unique identifiers.
+- Developers can submit ownership and capability evidence.
+- The system evaluates declared permissions.
+- Risk assessments are reproducible and explainable.
+- Reviewers can approve, restrict, or reject agents.
+- Approved agents receive signed credentials.
+- External systems can verify credentials.
+- Revoked credentials cannot be presented as valid.
+- All critical actions are audited.
+- Tenant isolation is tested.
+- API documentation is available.
+- Automated tests pass.
+- The application is containerized and deployable.
+
+# **18. Product Design Direction**
+
+The interface should communicate trust, security, and enterprise-grade infrastructure.
+
+[Cybersecurity platform dashboard by Yeasin Islam on Dribbble](https://images.openai.com/static-rsc-4/Cq1yiIgwhp92qPJIT52xwwnu_uyk6ZCjEKkiyVecu-cBTERul9YHGovHRkm8rZs_YgveYLd70eTpJlYxYIcQ5ns-u00OuRtu834twL1ZxcaJOXetAUdvi9RqOswtArbQ0WDvbsZG0GsDAi70ugVAk59a-O1AJX3ZhMv20ddEmJs?purpose=inline)
+
+**Dark enterprise dashboard**
+
+Primary application interface
+
+[How idOS Network Enables Reusable KYC with Self-Sovereign Identity Across Web3 Chains | OnChain Passport](https://images.openai.com/static-rsc-4/tqD49j3F96i-y_idlfb316jgQR8SFtes_UUyelfrEzRZ0rVHH9B2by3gy9ao6L0lQvt1seKBplYLfCWG99ejfqzHN43LbUee1bUdi7ai2TmRn_gLfqSMzxsZRT4W0VI_6VuGDnFD0yNXv27Mhw6D2vovLhx9sQ780VJov2nTe2I?purpose=inline)
+
+**Agent identity profile**
+
+Verification and credentials
+
+[Cybershield – Web App by Dennis Kazakevich for One Goal Agency on Dribbble](https://images.openai.com/static-rsc-4/_qdFen24HiMAZNv8z5Ss2D04n6-xpnV4jpRe4U3FLCgVNGdENRSCFqr2-2AERiVcNliO1PqZYl-Pp8pA_kpKx6qyl5TbFjST8S2Q_EVSboceMs5JyDDbEaGlumCsafP858NZ8X2VMRzmOrjegey7tGoD9bkbXmC9jfwjNbKvbW0?purpose=inline)
+
+**Risk assessment**
+
+Findings and risk intelligence
+
+[API / Documentation • Material You (m3) • Design system by F e l i ✖︎ for Setproduct on Dribbble](https://images.openai.com/static-rsc-4/C-dKSxHZKR-MjoeudtxQZx-UUM0yj2I3OLmU0wZG4wWokR2iCuqHctg6BtbNLELtZLwKpuo0SWq_Nc3qjDUcZB2XbKJhBLZkYzH9Rk-hC9k2vj-Bl0JwjwRH-AdiMxoyiASocsIY_To1MebdG7APv8EP2SrYIw4WMl3MoSrQKZk?purpose=inline)
+
+**Developer portal**
+
+API and integration management
+
+Suggested design system:
+
+- Background: `#090B12`
+- Surface: `#121622`
+- Primary: `#7657FF`
+- Secondary: `#A78BFA`
+- Success: `#22C55E`
+- Warning: `#F59E0B`
+- Danger: `#EF4444`
+- Typography: Inter or Geist.
+- Layout: Enterprise dashboard with responsive sidebar.
+- Components: Tables, verification timelines, risk indicators, audit logs and credential cards.
+
+# **19. Strategic Product Differentiation**
+
+The platform should not position itself as simply another AI agent directory.
+
+Its competitive positioning should be:
+
+**The identity and trust infrastructure layer for autonomous AI agents.**
+
+Three foundational product pillars:
+
+**IDENTITY**
+
+Establish who owns and operates an agent.
+
+**VERIFICATION**
+
+Evaluate capabilities, permissions, evidence and risk.
+
+**TRUST**
+
+Enable external platforms to verify agent credentials.
+
+# **20. Final Product Engineering Recommendation**
+
+I recommend building KYA as a **modular SaaS trust infrastructure platform**, with a modular monolith backend and a dedicated verification API.
+
+One particularly important design decision is to separate three concepts:
+
+| Concept                | What it proves                                              |
+| ---------------------- | ----------------------------------------------------------- |
+| Identity verified      | Who owns or operates the agent                              |
+| Configuration assessed | What the agent declares it can access and do                |
+| Behavior monitored     | What has actually been observed through available telemetry |
+
+These must never be presented as interchangeable.
+
+The long-term opportunity is to make KYA credentials consumable by AI agent marketplaces, enterprise systems, autonomous workflows, and agent-to-agent communication protocols.
+
+**The ultimate product vision:**
+
+An organization should be able to receive an unknown AI agent, query its KYA identity, inspect its verification evidence, evaluate its risk, check its credential status, and make an informed decision about whether to trust it.
+
+That is the foundation of a serious AI agent trust platform.
+
+**Suggested next engineering artifact:** Turn this PRD into a complete technical implementation specification containing the actual PostgreSQL schema, backend folder structure, Pydantic models, API contracts, frontend component hierarchy, authentication flow, and development tickets.

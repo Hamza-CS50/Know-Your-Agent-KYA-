@@ -1,0 +1,279 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile scoped to an authenticated Firebase user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["developer", "security_officer", "admin", "integrator"] },
+        "organizationName": { "type": "string", "maxLength": 140 },
+        "domain": { "type": "string", "maxLength": 140 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "organizationName", "createdAt", "updatedAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Tenant organization owning registered agents and verification policies.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 140 },
+        "domain": { "type": "string", "maxLength": 140 },
+        "website": { "type": "string", "maxLength": 240 },
+        "domainVerified": { "type": "boolean" },
+        "plan": { "type": "string", "enum": ["free", "developer", "business", "enterprise"] },
+        "autoApproveMaxRisk": { "type": "number" },
+        "manualReviewThreshold": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "domain", "domainVerified", "plan", "autoApproveMaxRisk", "manualReviewThreshold", "createdAt", "updatedAt"]
+    },
+    "Agent": {
+      "title": "Agent",
+      "description": "Registered AI agent identity record with separated identity, assessment, and monitoring flags.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kyaId": { "type": "string", "maxLength": 64, "pattern": "^kya_agent_[a-zA-Z0-9]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationName": { "type": "string", "maxLength": 140 },
+        "developerName": { "type": "string", "maxLength": 120 },
+        "developerEmail": { "type": "string", "maxLength": 200 },
+        "domain": { "type": "string", "maxLength": 140 },
+        "domainVerified": { "type": "boolean" },
+        "ownershipMethod": { "type": "string", "enum": ["email", "dns", "document", "admin_approval", "third_party"] },
+        "name": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "framework": { "type": "string", "maxLength": 80 },
+        "modelProvider": { "type": "string", "maxLength": 80 },
+        "modelIdentifier": { "type": "string", "maxLength": 100 },
+        "environment": { "type": "string", "enum": ["development", "staging", "production"] },
+        "version": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["draft", "pending_verification", "under_review", "verified", "verified_with_restrictions", "rejected", "suspended", "expired", "revoked"] },
+        "identityVerified": { "type": "boolean" },
+        "configurationAssessed": { "type": "boolean" },
+        "behaviorMonitored": { "type": "boolean" },
+        "riskScore": { "type": "number" },
+        "riskClassification": { "type": "string", "enum": ["low", "moderate", "high", "critical"] },
+        "capabilities": { "type": "array" },
+        "permissions": { "type": "array" },
+        "dataClassification": { "type": "string", "enum": ["public", "internal", "confidential", "regulated"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "kyaId", "ownerId", "name", "description", "framework", "modelProvider", "modelIdentifier", "environment", "version", "status", "identityVerified", "configurationAssessed", "behaviorMonitored", "riskScore", "riskClassification", "capabilities", "permissions", "dataClassification", "createdAt", "updatedAt"]
+    },
+    "AgentVersion": {
+      "title": "AgentVersion",
+      "description": "Immutable version snapshot under an agent document.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "version": { "type": "string", "maxLength": 32 },
+        "configHash": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "agentId", "version", "configHash", "summary", "createdAt"]
+    },
+    "RiskAssessment": {
+      "title": "RiskAssessment",
+      "description": "Weighted risk assessment record containing category breakdown and findings.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agentVersion": { "type": "string", "maxLength": 32 },
+        "totalScore": { "type": "number" },
+        "classification": { "type": "string", "enum": ["low", "moderate", "high", "critical"] },
+        "criticalOverride": { "type": "boolean" },
+        "categoryScores": { "type": "object" },
+        "findings": { "type": "array" },
+        "aiSummary": { "type": "string", "maxLength": 4000 },
+        "reviewerNotes": { "type": "string", "maxLength": 2000 },
+        "decision": { "type": "string", "enum": ["pending", "verified", "verified_with_restrictions", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "agentId", "agentVersion", "totalScore", "classification", "criticalOverride", "categoryScores", "findings", "decision", "createdAt", "updatedAt"]
+    },
+    "Credential": {
+      "title": "Credential",
+      "description": "Signed verification credential issued for a specific agent version.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kyaAgentId": { "type": "string", "maxLength": 64 },
+        "agentName": { "type": "string", "maxLength": 120 },
+        "agentVersion": { "type": "string", "maxLength": 32 },
+        "issuer": { "type": "string", "maxLength": 140 },
+        "ownerLabel": { "type": "string", "maxLength": 140 },
+        "verificationLevel": { "type": "string", "enum": ["standard", "restricted", "enhanced"] },
+        "riskClassification": { "type": "string", "enum": ["low", "moderate", "high", "critical"] },
+        "status": { "type": "string", "enum": ["active", "suspended", "expired", "revoked"] },
+        "issuedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "revocationReason": { "type": "string", "maxLength": 500 },
+        "canonicalHash": { "type": "string", "maxLength": 128 },
+        "signature": { "type": "string", "maxLength": 256 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "agentId", "kyaAgentId", "agentName", "agentVersion", "issuer", "ownerLabel", "verificationLevel", "riskClassification", "status", "issuedAt", "expiresAt", "canonicalHash", "signature", "createdAt", "updatedAt"]
+    },
+    "PublicCredential": {
+      "title": "PublicCredential",
+      "description": "Non-PII public verification projection fetched strictly by exact credential ID.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kyaAgentId": { "type": "string", "maxLength": 64 },
+        "agentName": { "type": "string", "maxLength": 120 },
+        "agentVersion": { "type": "string", "maxLength": 32 },
+        "issuer": { "type": "string", "maxLength": 140 },
+        "ownerLabel": { "type": "string", "maxLength": 140 },
+        "verificationLevel": { "type": "string", "enum": ["standard", "restricted", "enhanced"] },
+        "riskClassification": { "type": "string", "enum": ["low", "moderate", "high", "critical"] },
+        "status": { "type": "string", "enum": ["active", "suspended", "expired", "revoked"] },
+        "issuedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "canonicalHash": { "type": "string", "maxLength": 128 },
+        "signature": { "type": "string", "maxLength": 256 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "kyaAgentId", "agentName", "agentVersion", "issuer", "ownerLabel", "verificationLevel", "riskClassification", "status", "issuedAt", "expiresAt", "canonicalHash", "signature", "updatedAt"]
+    },
+    "MonitoringEvent": {
+      "title": "MonitoringEvent",
+      "description": "Drift and configuration change monitoring event.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agentName": { "type": "string", "maxLength": 120 },
+        "eventType": { "type": "string", "maxLength": 80 },
+        "severity": { "type": "string", "enum": ["low", "moderate", "high", "critical"] },
+        "summary": { "type": "string", "maxLength": 600 },
+        "previousValue": { "type": "string", "maxLength": 400 },
+        "newValue": { "type": "string", "maxLength": 400 },
+        "acknowledged": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "agentId", "agentName", "eventType", "severity", "summary", "acknowledged", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only hash-chained audit record for tamper-evident history.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agentId": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "eventType": { "type": "string", "maxLength": 80 },
+        "previousState": { "type": "string", "maxLength": 200 },
+        "newState": { "type": "string", "maxLength": 200 },
+        "evidenceRef": { "type": "string", "maxLength": 240 },
+        "correlationId": { "type": "string", "maxLength": 128 },
+        "prevHash": { "type": "string", "maxLength": 128 },
+        "recordHash": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "agentId", "actorName", "eventType", "previousState", "newState", "correlationId", "prevHash", "recordHash", "createdAt"]
+    },
+    "ApiKey": {
+      "title": "ApiKey",
+      "description": "Hashed integration API key metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "prefix": { "type": "string", "maxLength": 32 },
+        "keyHash": { "type": "string", "maxLength": 128 },
+        "scopes": { "type": "array" },
+        "status": { "type": "string", "enum": ["active", "revoked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "prefix", "keyHash", "scopes", "status", "createdAt", "updatedAt"]
+    },
+    "Webhook": {
+      "title": "Webhook",
+      "description": "Registered webhook endpoint for verification and monitoring events.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "url": { "type": "string", "maxLength": 300 },
+        "events": { "type": "array" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "url", "events", "active", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles containing PII (email)."
+    },
+    "/organizations/{orgId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Tenant organization settings and verification policy thresholds."
+    },
+    "/agents/{agentId}": {
+      "schema": { "$ref": "#/entities/Agent" },
+      "description": "Registered AI agent digital identities scoped by ownerId."
+    },
+    "/agents/{agentId}/versions/{versionId}": {
+      "schema": { "$ref": "#/entities/AgentVersion" },
+      "description": "Append-only version history subcollection for each agent."
+    },
+    "/assessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/RiskAssessment" },
+      "description": "Deterministic and AI-assisted risk assessments."
+    },
+    "/credentials/{credentialId}": {
+      "schema": { "$ref": "#/entities/Credential" },
+      "description": "Issued verification credentials managed by owner."
+    },
+    "/publicCredentials/{credentialId}": {
+      "schema": { "$ref": "#/entities/PublicCredential" },
+      "description": "Non-PII public verification projection readable only by exact document ID."
+    },
+    "/monitoringEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/MonitoringEvent" },
+      "description": "Configuration drift and monitoring alerts."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable append-only hash-chained audit records."
+    },
+    "/apiKeys/{keyId}": {
+      "schema": { "$ref": "#/entities/ApiKey" },
+      "description": "Hashed integration API keys scoped to owner."
+    },
+    "/webhooks/{webhookId}": {
+      "schema": { "$ref": "#/entities/Webhook" },
+      "description": "Webhook subscriptions for verification events."
+    }
+  }
+}

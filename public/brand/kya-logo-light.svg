@@ -1,0 +1,12 @@
+<svg width="320" height="64" viewBox="0 0 320 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Know Your Agent (KYA) logo light">
+  <rect width="320" height="64" rx="10" fill="#FFFFFF"/>
+  <g transform="translate(20, 14)">
+    <rect x="2" y="2" width="32" height="32" rx="6" stroke="#0F1115" stroke-width="2"/>
+    <path d="M12 10.5V25.5" stroke="#0F1115" stroke-width="2.5" stroke-linecap="square"/>
+    <path d="M24 10.5L15 18L24 25.5" stroke="#2563EB" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter"/>
+    <rect x="24" y="16" width="3.8" height="3.8" fill="#16A34A"/>
+  </g>
+  <text x="72" y="34" fill="#0F1115" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.03em">KYA</text>
+  <text x="124" y="34" fill="#64748B" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" font-weight="500" letter-spacing="0.06em">KNOW YOUR AGENT</text>
+  <text x="72" y="49" fill="#475569" font-family="'DM Sans', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="400">AI Agent Identity &amp; Trust Infrastructure</text>
+</svg>

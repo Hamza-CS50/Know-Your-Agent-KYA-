@@ -1,0 +1,7 @@
+<svg width="256" height="256" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Know Your Agent (KYA) mark">
+  <rect width="24" height="24" rx="5" fill="#0A0B0E"/>
+  <rect x="2.75" y="2.75" width="18.5" height="18.5" rx="3.5" stroke="#ECEEF2" stroke-width="1.4"/>
+  <path d="M8.25 7.25V16.75" stroke="#ECEEF2" stroke-width="1.75" stroke-linecap="square"/>
+  <path d="M15.75 7.25L10.25 12L15.75 16.75" stroke="#4E82F0" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"/>
+  <rect x="15.75" y="10.75" width="2.4" height="2.4" fill="#2FBE7A"/>
+</svg>
