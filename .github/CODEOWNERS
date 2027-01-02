@@ -1,0 +1,7 @@
+# Replace @owner with your GitHub username or team (e.g. @org/security) after pushing.
+#
+# *                       @owner
+# /server/core/           @owner
+# /server/middleware/     @owner
+# /server/modules/risk/   @owner
+# /SECURITY.md            @owner

@@ -23,7 +23,7 @@ All official vector assets live in `public/brand/`:
 | **Icon Mark** | `public/brand/kya-mark.svg` | Favicon, app icon, avatars, compact headers (≥ 16px) |
 | **Dark Lockup** | `public/brand/kya-logo-dark.svg` | GitHub dark README, dark UI headers, slide decks |
 | **Light Lockup** | `public/brand/kya-logo-light.svg` | Documentation sites, print, light backgrounds |
-| **README Banner** | `docs/assets/kya-banner.jpg` | GitHub social preview, release headers (16:9) |
+| **README Banner** | `docs/assets/kya-banner.jpg` | Custom GitHub README hero banner (16:9) |
 
 ### Mark Anatomy
 

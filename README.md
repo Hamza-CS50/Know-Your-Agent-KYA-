@@ -1,9 +1,12 @@
 <p align="center">
-  <img src="docs/assets/kya-banner.jpg" alt="Know Your Agent (KYA) — AI Agent Identity &amp; Trust Infrastructure" width="100%" />
+  <img src="docs/assets/kya-banner.jpg" alt="Know Your Agent (KYA)" width="100%" />
 </p>
 
 <p align="center">
-  <img src="public/brand/kya-logo-dark.svg" alt="KYA Logo" width="280" />
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="public/brand/kya-logo-light.svg" />
+    <img src="public/brand/kya-logo-dark.svg" alt="Know Your Agent (KYA)" width="280" />
+  </picture>
 </p>
 
 <h3 align="center">Verify the agent before you trust the agent.</h3>
@@ -191,6 +194,15 @@ npm test
 npm start
 ```
 
+### 5. Run with Docker
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+```
+
+SQLite data (`/app/data`) and uploaded evidence (`/app/uploads`) persist in named Docker volumes. The container runs as a non-root user and includes a built-in `/api/v1/health` healthcheck.
+
 ---
 
 ## Environment Variables
@@ -212,9 +224,14 @@ npm start
 
 ```text
 .
-├── .github/                  # CI workflow, PR & issue templates
+├── .github/
+│   ├── ISSUE_TEMPLATE/       # Bug report, feature request & issue chooser config
+│   ├── workflows/ci.yml      # Typecheck, test & build CI workflow
+│   ├── CODEOWNERS            # Security-critical path ownership template
+│   ├── dependabot.yml        # Weekly npm & GitHub Actions dependency updates
+│   └── pull_request_template.md
 ├── docs/
-│   ├── assets/kya-banner.jpg # README hero visual
+│   ├── assets/kya-banner.jpg # README banner image
 │   ├── ARCHITECTURE.md       # System design, sequence diagrams, 20-table schema
 │   ├── API.md                # Full REST API reference, scopes, error codes
 │   └── USE_CASES.md          # Enterprise scenarios & gateway integration patterns
@@ -238,9 +255,16 @@ npm start
 │   ├── lib/format.ts         # Formatting helpers
 │   ├── App.tsx               # Client router & query provider
 │   └── index.css             # Carbon-obsidian design tokens & Tailwind v4 setup
+├── Dockerfile                # Multi-stage Node 22 production image
+├── docker-compose.yml        # Single-command deployment with persistent volumes
+├── .dockerignore
+├── .editorconfig
+├── .nvmrc                    # Node.js 22 LTS
 ├── BRAND.md                  # Visual identity, colors, typography & logo usage
+├── CHANGELOG.md              # Release history (Keep a Changelog)
 ├── CONTRIBUTING.md           # Contribution workflow & engineering standards
 ├── SECURITY.md               # Security model & vulnerability reporting
+├── SUPPORT.md                # Documentation & support guide
 ├── CODE_OF_CONDUCT.md        # Community standards
 └── LICENSE                   # Apache License 2.0
 ```
@@ -275,6 +299,22 @@ Full endpoint reference: **[docs/API.md](docs/API.md)**.
 - **Embedded SQLite by default** — Uses Node's built-in `node:sqlite` (`WAL` mode) for zero-config single-node deployment and testing. Multi-instance horizontal deployments should migrate the storage adapter to PostgreSQL and object storage for evidence artifacts.
 - **Verification "Request More Info" workflow** — Currently logs a persisted `INFO_REQUESTED:` reassessment record into the audit trail and assessment history rather than transitioning the agent to a dedicated `needs_info` enum state.
 - **Advisory AI isolation** — Gemini qualitative analysis is optional and strictly non-authoritative; deterministic policy scoring (`v2.0.0`) always governs risk classification and credential issuance gates.
+
+---
+
+## Governance & Documentation
+
+| Document | Purpose |
+| --- | --- |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Modular monolith design, sequence diagrams, 20-table schema |
+| [`docs/API.md`](docs/API.md) | Complete REST API reference, scopes, RBAC matrix, error codes |
+| [`docs/USE_CASES.md`](docs/USE_CASES.md) | Enterprise deployment and gateway enforcement patterns |
+| [`BRAND.md`](BRAND.md) | Visual identity, tokens, typography, and SVG logo usage |
+| [`CHANGELOG.md`](CHANGELOG.md) | Release notes and version history |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Local setup, engineering standards, and PR checklist |
+| [`SECURITY.md`](SECURITY.md) | Private vulnerability reporting & production hardening checklist |
+| [`SUPPORT.md`](SUPPORT.md) | Help resources and issue routing |
+| [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Community standards |
 
 ---
 

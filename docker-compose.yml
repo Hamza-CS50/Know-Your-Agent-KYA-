@@ -1,0 +1,24 @@
+services:
+  kya:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: know-your-agent:2.0.0
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      KYA_DB_PATH: /app/data/kya.db
+      KYA_UPLOAD_DIR: /app/uploads
+    volumes:
+      - kya_data:/app/data
+      - kya_uploads:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  kya_data:
+  kya_uploads:
